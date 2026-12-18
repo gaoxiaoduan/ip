@@ -17,7 +17,7 @@ const appStylesheets = [...entryHtml.matchAll(
 assert.ok(appStylesheets.length > 0, "The app entry must include its built CSS");
 
 const publicPages = [
-  ["index.html", "一次看清，网站看到你从哪里来。", "/"],
+  ["index.html", "检测浏览器的出口 IP", "/"],
   [
     "guides/ip-differences/index.html",
     "为什么不同网站会看到不同的出口 IP？",
@@ -78,7 +78,10 @@ for (const [relativePath, heading, pathname] of publicPages) {
   assert.match(html, new RegExp(heading));
   assert.match(html, /rel="canonical"/);
   assert.match(html, /application\/ld\+json/);
-  assert.match(html, /出口观测与单 IP 归属查询/);
+  assert.ok(html.includes('href="https://github.com/gaoxiaoduan/ip"'));
+  assert.ok(html.includes('src="/theme.js"'));
+  assert.ok(html.includes('class="masthead"'));
+  assert.ok(html.includes('class="colophon"'));
   assert.doesNotMatch(html, /更新于 2026-07-29/);
   assert.doesNotMatch(html, /<style>/);
 
@@ -117,6 +120,9 @@ for (const [relativePath, heading, pathname] of publicPages) {
   }
 }
 
+for (const file of ["fonts/geist.woff2", "fonts/geist-mono.woff2", "theme.js"]) {
+  await access(path.join(distPath, file));
+}
 const publicContentCss = await readBuiltFile("public-content.css");
 assert.match(publicContentCss, /\.public-hero/);
 

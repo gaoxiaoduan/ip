@@ -1,3 +1,4 @@
+import { siteHeader, siteFooter } from "../src/site-shell";
 import {
   ANALYTICS_EVENT_NAMES,
   DETECTION_OUTCOMES,
@@ -136,11 +137,17 @@ const AGENT_MODE_HTML = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="IP 出口检测的机器可读 agent 资源入口。" />
     <link rel="canonical" href="https://ip.33338888.xyz/?mode=agent" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/vercel-brand.css" />
+    <link rel="stylesheet" href="/public-content.css" />
+    <script src="/theme.js"></script>
     <title>IP 出口检测 Agent 资源</title>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"IP 出口检测 API","description":"读取当前请求被 Cloudflare 观察到的公网 IP 和网络元数据。","url":"https://ip.33338888.xyz/api/observe","documentation":"https://ip.33338888.xyz/openapi.json"}</script>
   </head>
   <body>
-    <main>
+    <div class="public-shell vbg-report">
+    ${siteHeader}
+    <main class="resource-guide">
       <h1>IP 出口检测 Agent 资源</h1>
       <p>读取当前请求被 Cloudflare 观察到的公网 IP、国家/地区、城市、网络组织、ASN 和边缘机房。不保存个人检测结果。</p>
 
@@ -174,6 +181,8 @@ const AGENT_MODE_HTML = `<!doctype html>
         <a href="/sitemap.xml" rel="sitemap">Sitemap</a>
       </nav>
     </main>
+    ${siteFooter}
+    </div>
   </body>
 </html>`;
 

@@ -270,7 +270,10 @@ describe("网络工具台", () => {
     await user.click(screen.getAllByRole("button", { name: "开始测速" })[0]!);
     await waitFor(() => expect(speed.download).toHaveBeenCalled());
 
-    expect(screen.getByRole("button", { name: /^精测/ })).toBeDisabled();
+    const precision = screen.getByRole("button", { name: /^精测/ });
+    expect(precision).toHaveAttribute("aria-disabled", "true");
+    await user.click(precision);
+    expect(precision).toHaveAttribute("aria-pressed", "false");
     rendered.unmount();
     expect(downloadSignal?.aborted).toBe(true);
   });

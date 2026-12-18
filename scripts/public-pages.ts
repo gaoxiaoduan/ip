@@ -29,6 +29,18 @@ async function readClientAssets(outDir: string) {
   return { scriptSrc: `/${entry.file}`, stylesheetHrefs: [...stylesheets] };
 }
 
+const fonts = ["geist", "geist-mono"].flatMap((name) => {
+  const dir = path.resolve("node_modules/@fontsource-variable", name);
+  return [
+    {
+      url: "/fonts/" + name + ".woff2",
+      file: path.join(dir, "files", name + "-latin-wght-normal.woff2"),
+      type: "font/woff2",
+    },
+    { url: "/fonts/" + name + "-license.txt", file: path.join(dir, "LICENSE"), type: "text/plain" },
+  ];
+});
+
 export function publicPagesPlugin(): Plugin {
   let command: "build" | "serve" = "serve";
   return {
@@ -39,17 +51,31 @@ export function publicPagesPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         if (request.method !== "GET" && request.method !== "HEAD") return next();
-        const pathname = new URL(request.url ?? "/", "http://localhost").pathname.replace(/\/+$/, "") || "/";
+        const pathname =
+          new URL(request.url ?? "/", "http://localhost").pathname.replace(/\/+$/, "") || "/";
+        const font = fonts.find((item) => item.url === pathname);
+        if (font) {
+          response.setHeader("Content-Type", font.type);
+          response.end(request.method === "HEAD" ? undefined : await readFile(font.file));
+          return;
+        }
         const page = PUBLIC_PAGES.find((page) => page.path === pathname);
         if (!page && pathname !== "/sitemap.xml") return next();
         try {
           const html = page
-            ? await server.transformIndexHtml(pathname, renderPublicPage(page, {
-                scriptSrc: "/src/main.tsx", stylesheetHrefs: [],
-              }))
+            ? await server.transformIndexHtml(
+                pathname,
+                renderPublicPage(page, {
+                  scriptSrc: "/src/main.tsx",
+                  stylesheetHrefs: [],
+                }),
+              )
             : renderSitemap();
           response.statusCode = 200;
-          response.setHeader("Content-Type", page ? "text/html; charset=utf-8" : "application/xml; charset=utf-8");
+          response.setHeader(
+            "Content-Type",
+            page ? "text/html; charset=utf-8" : "application/xml; charset=utf-8",
+          );
           response.end(request.method === "HEAD" ? undefined : html);
         } catch (error) {
           next(error);
@@ -67,6 +93,10 @@ export function publicPagesPlugin(): Plugin {
       const outDir = path.resolve(this.environment.config.root, this.environment.config.build.outDir);
       const assets = await readClientAssets(outDir);
       await Promise.all([
+        ...fonts.map(async ({ file, url }) => {
+          await mkdir(path.join(outDir, "fonts"), { recursive: true });
+          await writeFile(path.join(outDir, url), await readFile(file));
+        }),
         ...PUBLIC_PAGES.map(async (page) => {
           const outputPath = path.join(outDir, page.path, "index.html");
           await mkdir(path.dirname(outputPath), { recursive: true });

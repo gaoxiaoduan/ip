@@ -31,7 +31,6 @@ export function useDetectionSession() {
   const [pathStates, setPathStates] = useState<PathStateMap>(() =>
     createPathStates("idle"),
   );
-  const [copiedIp, setCopiedIp] = useState<string | null>(null);
   const sessionRef = useRef(0);
   const mountedRef = useRef(false);
   const autoDetectionStartedRef = useRef(false);
@@ -39,7 +38,6 @@ export function useDetectionSession() {
   const detect = useCallback(async () => {
     const session = sessionRef.current + 1;
     sessionRef.current = session;
-    setCopiedIp(null);
     setPathStates(createPathStates("loading"));
     trackOptimizationEvent(createDetectionStartedEvent());
 
@@ -96,7 +94,7 @@ export function useDetectionSession() {
     successfulResults.map((result) => result.observation),
   );
   const isDetecting = Object.values(pathStates).some(
-    (state) => state.status === "loading",
+    (state) => state.status === "loading" || state.status === "idle",
   );
   const unreachableCount = Object.values(pathStates).filter(
     (state) => state.status === "unreachable",
@@ -133,19 +131,9 @@ export function useDetectionSession() {
                 : "至少需要两条成功路径，才能比较是否存在出口差异。",
           };
 
-  const copyIp = useCallback(async (ip: string) => {
-    try {
-      await navigator.clipboard.writeText(ip);
-      setCopiedIp(ip);
-    } catch {
-      setCopiedIp(null);
-    }
-  }, []);
-
   return {
     comparisonContent,
-    copiedIp,
-    copyIp,
+    uniqueIps: new Set(successfulResults.map(({ observation }) => observation.ip)).size,
     detect,
     isDetecting,
     pathStates,

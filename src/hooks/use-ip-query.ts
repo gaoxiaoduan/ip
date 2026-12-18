@@ -6,7 +6,7 @@ import { parseLookupTarget } from "@/lib/lookup-target";
 
 type LookupState =
   | { status: "idle" }
-  | { status: "invalid" }
+  | { status: "invalid"; input: string }
   | { status: "internal"; hostname: string }
   | { status: "local"; ip: string; addressType: string }
   | { status: "loading"; ip: string }
@@ -108,7 +108,7 @@ export function useIpQuery() {
     setState({ status: "idle" });
     const target = parseLookupTarget(input);
     if (!target) {
-      setState({ status: "invalid" });
+      setState({ status: "invalid", input });
     } else if (target.kind === "internal") {
       setState({ status: "internal", hostname: target.hostname });
     } else if (target.kind === "ip") {
