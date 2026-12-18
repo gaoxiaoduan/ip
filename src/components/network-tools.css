@@ -2,7 +2,9 @@
   padding-block: 24px 56px;
 }
 .tool-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   color: var(--vbg-text-secondary);
   margin-bottom: 28px;
@@ -67,6 +69,11 @@
 .tool-pair figcaption {
   color: var(--vbg-text-secondary);
   font-size: 13px;
+}
+.tool-pair figcaption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .load-times small {
   display: block;

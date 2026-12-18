@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -150,11 +150,13 @@ function WebRtc({ state }: { state: WebRtcToolState }) {
 
 function Waveform({
   label,
+  icon,
   samples,
   value,
   maximum,
 }: {
   label: string;
+  icon: "download" | "upload";
   samples: readonly number[];
   value: number | null;
   maximum: number;
@@ -164,7 +166,10 @@ function Waveform({
   );
   return (
     <figure>
-      <figcaption>{label}</figcaption>
+      <figcaption>
+        {icon === "download" ? <ArrowDown aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}
+        {label}
+      </figcaption>
       <strong>{value?.toFixed(2) ?? "—"}</strong>
       <div className="h-20">
         <svg
@@ -232,6 +237,7 @@ function Speed({ state, onSelect }: { state: SpeedToolState; onSelect: (id: Spee
       <div className="tool-pair">
         <Waveform
           label="下载 / Mbps"
+          icon="download"
           samples={downloadSamples}
           maximum={maximum}
           value={
@@ -242,6 +248,7 @@ function Speed({ state, onSelect }: { state: SpeedToolState; onSelect: (id: Spee
         />
         <Waveform
           label="上传 / Mbps"
+          icon="upload"
           samples={uploadSamples}
           maximum={maximum}
           value={
@@ -325,13 +332,14 @@ export function NetworkToolDesk({ adapters, view = "all" }: NetworkToolDeskProps
               <p>从各地探针测量同一目标的延迟与丢包率，在地球上查看结果。</p>
             </div>
             <a className={buttonVariants({ variant: "outline" })} href={TOOL_PAGES.ping.path}>
-              打开工具 <ArrowUpRight />
+              打开工具 <ArrowRight aria-hidden="true" />
             </a>
           </div>
         </>
       ) : (
         <a className="tool-back" href="/#tools">
-          ← 返回网络工具台
+          <ArrowLeft aria-hidden="true" />
+          返回网络工具台
         </a>
       )}
       {tools
@@ -349,7 +357,7 @@ export function NetworkToolDesk({ adapters, view = "all" }: NetworkToolDeskProps
                 {home ? (
                   <h3 id={page.view + "-title"}>
                     <a href={page.path}>
-                      {page.title} <ArrowUpRight size={17} />
+                      {page.title} <ArrowRight size={17} aria-hidden="true" />
                     </a>
                   </h3>
                 ) : (

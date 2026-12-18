@@ -49,6 +49,19 @@ body {
 :is(.public-shell, .site-report) :where(summary, button) {
   cursor: pointer;
 }
+:is(.public-shell, .site-report) .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 :is(.public-shell, .site-report) > :is(main, .masthead, .colophon) {
   width: min(1200px, 92%);
   margin-inline: auto;
@@ -78,9 +91,9 @@ body {
   min-height: 40px;
   gap: 3px;
 }
-.masthead svg {
-  width: 16px;
-  height: 16px;
+.masthead .icon {
+  width: 20px;
+  height: 20px;
 }
 .colophon {
   position: relative;
@@ -91,33 +104,42 @@ body {
   font-size: 14px;
   color: var(--vbg-text-secondary);
 }
+.colophon a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+}
 .colophon a:first-child {
   margin-right: auto;
 }
-.appearance summary {
-  list-style: none;
-}
-.appearance summary::-webkit-details-marker {
-  display: none;
-}
-.appearance button {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% - 12px);
-  padding: 10px 14px;
-  border: 1px solid var(--vbg-border-default);
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
-  background: var(--vbg-surface-primary);
-  color: var(--vbg-text-primary);
-  font-size: 14px;
+  background: transparent;
+  color: inherit;
 }
-.appearance span {
+.theme-toggle:hover {
+  background: var(--vbg-surface-secondary);
+  color: var(--vbg-text-primary);
+}
+.theme-toggle > span {
   display: none;
+}
+.theme-toggle .icon {
+  width: 18px;
+  height: 18px;
 }
 :root:not([data-theme]) .theme-system,
 :root[data-theme="light"] .theme-light,
 :root[data-theme="dark"] .theme-dark {
-  display: inline;
+  display: inline-flex;
 }
 .public-shell :is(h1, h2, p, ul) {
   margin: 0;
@@ -154,6 +176,11 @@ body {
 .public-section a {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.public-hero a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .public-section,
 .public-sources {
@@ -227,9 +254,9 @@ body {
     gap: 12px;
     font-size: 13px;
   }
-  .masthead svg {
-    width: 13px;
-    height: 13px;
+  .masthead .icon {
+    width: 18px;
+    height: 18px;
   }
   .colophon {
     gap: 14px;

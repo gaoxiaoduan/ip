@@ -1,4 +1,4 @@
-import { siteHeader, siteFooter } from "./site-shell";
+import { icons, siteHeader, siteFooter } from "./site-shell";
 import { TOOL_PAGES, type ToolPage } from "./tool-pages";
 
 export const SITE_ORIGIN = "https://ip.33338888.xyz";
@@ -378,7 +378,7 @@ const sourceList = (sources: readonly Source[]) =>
   sources
     .map(
       (source) =>
-        `<li class="public-source-item"><a class="public-source-link" href="${source.href}" target="_blank" rel="noreferrer"><span>${source.label}</span><span class="public-source-arrow" aria-hidden="true">↗</span></a></li>`,
+        `<li class="public-source-item"><a class="public-source-link" href="${source.href}" target="_blank" rel="noreferrer"><span>${source.label}</span>${icons.arrowUpRight}</a></li>`,
     )
     .join("");
 
@@ -395,7 +395,7 @@ const relatedReading = (page: PublicPage) =>
   PUBLIC_PAGES.filter((otherPage) => otherPage.path !== page.path)
     .map(
       (otherPage) =>
-        `<li class="public-reading-item"><a class="public-reading-link" href="${otherPage.path}"><div class="public-reading-content"><span class="public-reading-eyebrow">${otherPage.eyebrow}</span><span class="public-reading-title">${otherPage.title}</span></div><span class="public-reading-arrow" aria-hidden="true">→</span></a></li>`,
+        `<li class="public-reading-item"><a class="public-reading-link" href="${otherPage.path}"><div class="public-reading-content"><span class="public-reading-eyebrow">${otherPage.eyebrow}</span><span class="public-reading-title">${otherPage.title}</span></div>${icons.arrowRight}</a></li>`,
     )
     .join("");
 
@@ -422,7 +422,7 @@ const renderPublicPageContent = (page: PublicPage) => `<div class="public-shell 
       <p>${page.eyebrow}</p>
       <h1>${page.title}</h1>
       <p>${page.intro}</p>
-      <a href="/#results">返回首页检测出口 IP →</a>
+      <a href="/#results">${icons.arrowLeft}返回首页检测出口 IP</a>
     </header>
     <article class="public-article">
       ${pageSections(page)}
@@ -534,7 +534,7 @@ export const renderHomeFallback = () => `<div class="public-shell vbg-report">
       <h1>检测浏览器的出口 IP</h1>
       <p>浏览器并行访问国内、普通海外和受限海外三类检测端点，比较它们看到的公网 IP 和归属地。</p>
       <noscript>启用 JavaScript 即可开始检测。</noscript>
-      <a href="${TOOL_PAGES.ping.path}">多地 Ping →</a>
+      <a href="${TOOL_PAGES.ping.path}">多地 Ping${icons.arrowRight}</a>
     </header>
     <article class="public-article">
       <section class="public-section" id="results"><h2>三条路径，一次对照</h2><div class="public-section-content"><p>浏览器直接访问不同目的网络类别的检测端点。每条结果都会标明本次实际采用的数据来源和返回时间。</p><p>国内网站路径用于观察访问中国大陆常见网站时的出口结果；普通海外网站路径用于观察一般跨境访问；受限海外服务路径只提供可能受访问策略影响的代表性观测，不等同于任何指定服务。</p></div></section>

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useLayoutEffect } from "react";
-import { ChevronDown, RefreshCw } from "lucide-react";
+import { ArrowRight, ChevronDown, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ExitSignal } from "@/components/exit-signal";
 import { ExitDetail, ExitResult } from "@/components/exit-result";
@@ -54,7 +54,10 @@ function ExitReport() {
           onClick={() => void detect()}
           disabled={isDetecting}
         >
-          <RefreshCw aria-hidden="true" />
+          <RefreshCw
+            aria-hidden="true"
+            className={isDetecting ? "animate-spin motion-reduce:animate-none" : undefined}
+          />
           重新检测
         </Button>
       </div>
@@ -96,7 +99,7 @@ function Reading() {
         {GUIDE_LINKS.map(({ href, title }) => (
           <a key={href} href={href}>
             {title}
-            <span aria-hidden="true">→</span>
+            <ArrowRight aria-hidden="true" size={16} />
           </a>
         ))}
       </div>

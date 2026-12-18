@@ -934,14 +934,15 @@ describe("App", () => {
     });
   });
 
-  it("外观设置提供主题切换且不再渲染菜单按钮", async () => {
+  it("页眉提供图标式主题切换且不再渲染菜单按钮", async () => {
     const fetcher = vi.fn<typeof fetch>(async (input) => responseFor(input));
     vi.stubGlobal("fetch", fetcher);
 
     render(<App />);
 
-    await userEvent.setup().click(screen.getByText("外观"));
-    expect(screen.getByText("当前：跟随系统。点击切换为浅色").closest("button")).toBeVisible();
+    const toggle = screen.getByText("外观：跟随系统，点击切换为浅色").closest("button");
+    expect(toggle).toBeVisible();
+    expect(toggle).toHaveAttribute("id", "theme-toggle");
     expect(
       screen.queryByRole("button", { name: "打开导航" }),
     ).not.toBeInTheDocument();
