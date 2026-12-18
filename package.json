@@ -12,17 +12,17 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "pnpm run cf-typegen && tsc -b && vite build",
     "check:public-build": "node scripts/check-public-build.mjs",
-    "typecheck": "tsc -b",
-    "lint": "oxlint --deny-warnings src worker scripts vite.config.ts vitest.config.ts vitest.worker.config.ts",
+    "typecheck": "pnpm run cf-typegen && tsc -b",
+    "lint": "oxlint --deny-warnings src worker scripts vite.config.ts vitest.config.ts vitest.worker.config.ts cloudflare.config.ts",
     "test": "pnpm run test:app && pnpm run test:worker",
     "test:app": "vitest run --config vitest.config.ts",
     "test:worker": "vitest run --config vitest.worker.config.ts",
     "test:watch": "vitest --config vitest.config.ts",
     "test:worker:watch": "vitest --config vitest.worker.config.ts",
     "preview": "vite preview",
-    "deploy": "pnpm run build && cf deploy",
+    "deploy": "cf deploy",
     "cf-typegen": "cf workers types",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build && pnpm run check:public-build"
   },
@@ -43,8 +43,8 @@
     "zod": "4.1.13"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "beta",
-    "@cloudflare/vitest-pool-workers": "^0.18.8",
+    "@cloudflare/vite-plugin": "2.2.0",
+    "@cloudflare/vitest-plugin": "^1.13.0",
     "@cloudflare/workers-types": "^5.20260726.1",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^7.0.0",
@@ -56,13 +56,12 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
-    "cf": "1.0.0-beta.14",
+    "cf": "1.1.0",
     "jsdom": "^29.1.1",
     "oxlint": "^1.75.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.1.5",
-    "vitest": "^4.1.10",
-    "wrangler": "^4.114.0"
+    "vitest": "^4.1.10"
   }
 }

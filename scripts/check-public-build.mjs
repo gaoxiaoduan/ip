@@ -5,7 +5,7 @@ import path from "node:path";
 
 const distPath = path.resolve(
   import.meta.dirname,
-  "../.cloudflare/output/v0/workers/default/assets",
+  "../.cloudflare/output/v1/workers/default/assets",
 );
 const readBuiltFile = (relativePath) =>
   readFile(path.join(distPath, relativePath), "utf8");

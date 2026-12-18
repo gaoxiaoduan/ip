@@ -111,8 +111,6 @@ describe("POST /api/analytics", () => {
       OPTIMIZATION_EVENTS: {
         writeDataPoint,
       },
-      VITE_POSTHOG_KEY: "",
-      VITE_POSTHOG_HOST: "",
     } satisfies Env;
     const request = new Request("https://ip.33338888.xyz/api/analytics", {
       method: "POST",
@@ -146,8 +144,6 @@ describe("POST /api/analytics", () => {
       OPTIMIZATION_EVENTS: {
         writeDataPoint,
       },
-      VITE_POSTHOG_KEY: "",
-      VITE_POSTHOG_HOST: "",
     } satisfies Env;
     const request = new Request("https://ip.33338888.xyz/api/analytics", {
       method: "POST",

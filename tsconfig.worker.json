@@ -6,7 +6,7 @@
     "module": "ESNext",
     "types": [
       "@cloudflare/workers-types",
-      "@cloudflare/vitest-pool-workers/types"
+      "@cloudflare/vitest-plugin/types"
     ],
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["worker", "worker-configuration.d.ts", ".cloudflare/types"]
+  "include": ["worker", ".cloudflare/types"]
 }

@@ -55,7 +55,7 @@ pnpm run build
 
 ## Cloudflare Worker
 
-Vite 开发服务器通过 Cloudflare Vite 插件同时运行 React SPA 与 Worker。Worker 配置位于 `wrangler.jsonc`，`/api/*` 优先交给 Worker，其他导航请求使用 SPA 回退。
+Vite 开发服务器通过 Cloudflare Vite 插件同时运行 React SPA 与 Worker。Worker 配置位于 `cloudflare.config.ts`，`/api/*` 优先交给 Worker，其他导航请求使用 SPA 回退。
 
 修改 Worker 配置后重新生成类型：
 
@@ -63,10 +63,9 @@ Vite 开发服务器通过 Cloudflare Vite 插件同时运行 React SPA 与 Work
 pnpm run cf-typegen
 ```
 
-部署前先构建：
+部署（`cf` 会先生成 Build Output）：
 
 ```bash
-pnpm run build
 pnpm run deploy
 ```
 
