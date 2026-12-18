@@ -44,12 +44,18 @@ const endpoint = (
 });
 
 describe("runDetectionPath", () => {
-  it("主检测端点返回无效结果时使用备用检测端点", async () => {
+  it.each([
+    { error: "missing fields" },
+    { ip: "127.0.0.1", country: "CN" },
+    { ip: "::1", country: "CN" },
+    { ip: "10.0.0.1", country: "CN" },
+    { ip: "203.0.113.42", country: "CN" },
+  ])("主检测端点返回无效或非公网结果时使用备用检测端点 %j", async primary => {
     const fetcher = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json({ error: "missing fields" }))
+      .mockResolvedValueOnce(Response.json(primary))
       .mockResolvedValueOnce(
-        Response.json({ ip: "203.0.113.42", country: "日本" }),
+        Response.json({ ip: "2606:4700:4700:0:0:0:0:1111", country: "日本" }),
       );
     const path: DetectionPath = {
       id: "ordinary-overseas",
@@ -76,7 +82,7 @@ describe("runDetectionPath", () => {
       pathId: "ordinary-overseas",
       status: "success",
       observation: {
-        ip: "203.0.113.42",
+        ip: "2606:4700:4700::1111",
         country: "日本",
       },
       endpoint: {

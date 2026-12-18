@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -128,6 +128,7 @@ describe("多地 Ping 独立页面", () => {
     openPage();
     await screen.findByText(/3 个可选节点/);
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "测量设置" }));
     await user.click(screen.getByRole("checkbox", { name: "港澳台" }));
     await user.click(screen.getByRole("checkbox", { name: "海外" }));
     expect(screen.getByText("港澳台：当前无可用节点")).toBeInTheDocument();
@@ -197,7 +198,46 @@ describe("多地 Ping 独立页面", () => {
         "row",
       ),
     ).toHaveLength(3);
+    await userEvent.setup().click(screen.getByRole("button", { name: "平面" }));
     expect(screen.getByText("湖北省：未测，无数据")).toBeInTheDocument();
+  });
+
+  it("候选探针支持键盘旋转、缩放、复位与列表双向定位，不创建测量", async () => {
+    const fetcher = installApi();
+    const { container } = openPage();
+    await screen.findByText(/3 个可选节点/);
+    const user = userEvent.setup();
+    const globe = screen.getByRole("img", { name: /交互式探针地球/ });
+    const path = () => globe.querySelector(".continents")?.getAttribute("d");
+    const initial = path();
+    globe.focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(path()).not.toBe(initial);
+    await user.click(screen.getByRole("button", { name: "放大地球" }));
+    expect(Number(globe.querySelector(".ocean")?.getAttribute("r"))).toBeGreaterThan(243);
+    await user.click(screen.getByRole("button", { name: "重置地球" }));
+    expect(path()).toBe(initial);
+    await user.click(screen.getByRole("button", { name: "定位 Wuhan AS4837" }));
+    expect(container.querySelector(".probe-label")).toHaveTextContent("Wuhan");
+    fireEvent.click(globe.querySelector(".probe-mark")!);
+    expect(screen.getByRole("button", { name: "定位 Guangzhou AS4134" })).toHaveAttribute("aria-pressed", "true");
+    expect(fetcher.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+
+  it("地球隐藏背面与坐标缺失的探针，列表仍然可用", async () => {
+    installApi(undefined, [
+      { location: location("Back", 4134, -67, -29), tags: [] },
+      { location: { ...locations[1], longitude: null }, tags: [] },
+    ]);
+    const { container } = openPage();
+    await screen.findByText(/2 个可选节点/);
+    expect(container.querySelectorAll(".probe-mark")).toHaveLength(0);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "定位 Back AS4134" }));
+    expect(container.querySelectorAll(".probe-mark")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "定位 Wuhan AS4837" }));
+    expect(screen.getByText(/Wuhan 缺少坐标/)).toBeInTheDocument();
+    expect(container.querySelector(".probe-label")).toBeNull();
   });
 
   it("只在明确提交后创建一次真实 ICMP 任务，并展示同一轮节点、地图和汇总", async () => {
@@ -237,6 +277,7 @@ describe("多地 Ping 独立页面", () => {
         "40.00 ms",
       ),
     ).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "平面" }));
     expect(
       screen.getByRole("img", { name: /中国地区测量地图/ }),
     ).toBeInTheDocument();
@@ -267,6 +308,7 @@ describe("多地 Ping 独立页面", () => {
     expect(all.getByText("40.0%")).toBeInTheDocument();
     expect(all.getByText("0 / 1")).toBeInTheDocument();
     expect(screen.getByText("探针内部失败")).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "平面" }));
     expect(
       screen.getByText("广东省：1 个节点，平均 20.00 ms"),
     ).toBeInTheDocument();
@@ -362,8 +404,10 @@ describe("多地 Ping 独立页面", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("textbox", { name: "测试目标" }));
     await user.paste("https://[2606:4700:4700::1111]:8443/private?q=secret");
+    await user.click(screen.getByRole("button", { name: "测量设置" }));
+    expect(screen.getByText(/目标地址族.*IPv6/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("combobox", { name: "域名地址族" }),
+      screen.queryByRole("group", { name: "域名地址族" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "开始测试" }));
     await screen.findByText("本轮已完成");
@@ -448,11 +492,8 @@ describe("多地 Ping 独立页面", () => {
     await screen.findByText(/3 个可选节点/);
     await act(async () => release(measurement()));
     expect(screen.getByText("等待开始测试")).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("table", { name: "节点明细" })).queryByText(
-        "8.8.8.8",
-      ),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "节点明细" })).not.toBeInTheDocument();
+    expect(screen.queryByText("8.8.8.8")).not.toBeInTheDocument();
   });
 
   it("默认覆盖三网所有可用城市，同网同城只选一个且不混入云节点", async () => {
@@ -483,6 +524,7 @@ describe("多地 Ping 独立页面", () => {
     await screen.findByText(/18 个可选节点/);
     expect(screen.getByText(/预计消耗 18 个节点额度/)).toBeInTheDocument();
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "测量设置" }));
     await user.click(screen.getByRole("checkbox", { name: /中国电信/ }));
     expect(screen.getByText(/12 个可选节点/)).toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: /中国电信/ }));
@@ -535,6 +577,7 @@ describe("多地 Ping 独立页面", () => {
     openPage();
     await screen.findByText(/50 个可选节点/);
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "测量设置" }));
     await user.click(screen.getByRole("checkbox", { name: "港澳台" }));
     await user.click(screen.getByRole("checkbox", { name: "海外" }));
     await submit();
@@ -668,6 +711,7 @@ describe("多地 Ping 独立页面", () => {
     expect(all.getByText("100.0%")).toBeInTheDocument();
     expect(all.getByText("1 / 2")).toBeInTheDocument();
     expect(all.queryByText("0.00 ms")).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "平面" }));
     expect(
       screen.getByText("广东省：1 个节点，目标未响应"),
     ).toBeInTheDocument();

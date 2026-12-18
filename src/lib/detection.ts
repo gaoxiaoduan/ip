@@ -1,3 +1,6 @@
+import ipaddr from "ipaddr.js";
+import { inspectIpAddress } from "@/lib/ip-lookup";
+
 export type DetectionPathId =
   | "domestic"
   | "ordinary-overseas"
@@ -78,26 +81,6 @@ export interface OutletComparison {
   successfulPathCount: number;
 }
 
-const isIpAddress = (value: string) => {
-  const candidate = value.trim();
-  const ipv4Parts = candidate.split(".");
-  const isIpv4 =
-    ipv4Parts.length === 4 &&
-    ipv4Parts.every((part) => {
-      if (!/^\d{1,3}$/.test(part)) {
-        return false;
-      }
-
-      const number = Number(part);
-      return number >= 0 && number <= 255;
-    });
-
-  const isIpv6 =
-    candidate.includes(":") && /^[0-9a-f:.]+$/i.test(candidate);
-
-  return isIpv4 || isIpv6;
-};
-
 export function compareOutletObservations(
   observations: readonly OutletObservation[],
 ): OutletComparison {
@@ -131,13 +114,6 @@ export function compareOutletObservations(
     successfulPathCount: observations.length,
   };
 }
-
-const isValidObservation = (
-  observation: OutletObservation | null,
-): observation is OutletObservation =>
-  observation !== null &&
-  isIpAddress(observation.ip) &&
-  observation.country.trim().length > 0;
 
 const readResponse = async (
   response: Response,
@@ -184,7 +160,8 @@ export async function runDetectionPath(
       const payload = await readResponse(response, endpoint.responseType);
       const observation = endpoint.parse(payload);
 
-      if (!isValidObservation(observation)) {
+      const address = observation && inspectIpAddress(observation.ip);
+      if (!address || address.localType || !observation?.country.trim()) {
         attempts.push({
           endpointId: endpoint.id,
           outcome: "invalid",
@@ -202,7 +179,7 @@ export async function runDetectionPath(
         status: "success",
         observation: {
           ...observation,
-          ip: observation.ip.trim(),
+          ip: ipaddr.process(address.ip).toString(),
           country: observation.country.trim(),
         },
         endpoint,

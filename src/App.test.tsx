@@ -23,7 +23,7 @@ const responseFor = (input: RequestInfo | URL) => {
   if (url === "/api/observe") {
     return Response.json({
       ok: true,
-      ip: "198.51.100.10",
+      ip: "9.9.9.9",
       country: "US",
       countryCode: "US",
       region: "California",
@@ -34,7 +34,7 @@ const responseFor = (input: RequestInfo | URL) => {
 
   if (url.includes("api.ip.sb")) {
     return Response.json({
-      ip: "203.0.113.42",
+      ip: "8.8.4.4",
       country: "日本",
       country_code: "JP",
       region: "Tokyo",
@@ -44,7 +44,7 @@ const responseFor = (input: RequestInfo | URL) => {
   }
 
   return Response.json({
-    ip: "203.0.113.42",
+    ip: "8.8.4.4",
     country_name: "日本",
     country_code: "JP",
     region: "Tokyo",
@@ -805,6 +805,18 @@ describe("App", () => {
     expect(refreshed.queryByText("旧查询资料")).not.toBeInTheDocument();
   });
 
+  it("编辑有误的输入时清除上次的验证提示", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async input => responseFor(input)));
+    const user = userEvent.setup();
+    render(<App />);
+    const lookup = within(screen.getByRole("region", { name: "IP 查询" }));
+    await user.click(lookup.getByRole("button", { name: "查询" }));
+    expect(lookup.getByRole("alert")).toBeVisible();
+    await user.type(lookup.getByRole("textbox"), "192.168.0.1");
+    expect(lookup.queryByRole("alert")).not.toBeInTheDocument();
+    expect(lookup.getByRole("textbox")).not.toHaveAttribute("aria-invalid", "true");
+  });
+
   it("自动展示三条检测路径，并允许访客重新检测", async () => {
     const fetcher = vi.fn<typeof fetch>(async (input) => responseFor(input));
     vi.stubGlobal("fetch", fetcher);
@@ -813,13 +825,11 @@ describe("App", () => {
     render(<App />);
 
     expect(
-      screen.getByRole("heading", {
-        name: "一次看清，网站看到你从哪里来。",
-      }),
+      await screen.findByRole("heading", { name: "检测到 3 个出口 IP", level: 1 }),
     ).toBeInTheDocument();
     expect(await screen.findByText("112.10.247.224")).toBeInTheDocument();
-    expect(screen.getByText("198.51.100.10")).toBeInTheDocument();
-    expect(screen.getByText("203.0.113.42")).toBeInTheDocument();
+    expect(screen.getByText("9.9.9.9")).toBeInTheDocument();
+    expect(screen.getByText("8.8.4.4")).toBeInTheDocument();
     expect(screen.getByText("观察到出口差异")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "重新检测" }));
@@ -829,6 +839,33 @@ describe("App", () => {
         fetcher.mock.calls.filter(([input]) => input !== "/api/analytics"),
       ).toHaveLength(6);
     });
+  });
+
+  it("同一 IP 的不同归属仍显示出口差异，失败路径不计入 IP 数量", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async input => {
+      if (String(input) === "/api/observe") {
+        return Response.json({ ok: true, ip: "112.10.247.224", country: "US", countryCode: "US" });
+      }
+      if (String(input).includes("myip.ipip.net")) return responseFor(input);
+      return new Response(null, { status: 503 });
+    }));
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "检测到 1 个出口 IP" })).toBeVisible();
+    expect(screen.getByText("观察到出口差异")).toBeVisible();
+    expect(screen.getByText("本次检测不可达")).toBeVisible();
+    const user = userEvent.setup();
+    const buttons = screen.getAllByRole("button", { name: "复制 112.10.247.224" });
+    await user.click(buttons[0]!);
+    expect(await navigator.clipboard.readText()).toEqual("112.10.247.224");
+    expect(screen.getAllByText("已复制")).toHaveLength(1);
+  });
+
+  it("全部不可达时不显示虚构地址或复制按钮", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "未获取到出口 IP" })).toBeVisible();
+    expect(screen.getAllByText("本次检测不可达")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: /复制/ })).not.toBeInTheDocument();
   });
 
   it("React 严格检查不会重复启动本次自动检测", async () => {
@@ -897,17 +934,14 @@ describe("App", () => {
     });
   });
 
-  it("页眉提供图标主题切换且不再渲染菜单按钮", () => {
+  it("外观设置提供主题切换且不再渲染菜单按钮", async () => {
     const fetcher = vi.fn<typeof fetch>(async (input) => responseFor(input));
     vi.stubGlobal("fetch", fetcher);
 
     render(<App />);
 
-    expect(
-      screen.getByRole("button", {
-        name: "当前：跟随系统。点击切换为浅色",
-      }),
-    ).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByText("外观"));
+    expect(screen.getByText("当前：跟随系统。点击切换为浅色").closest("button")).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "打开导航" }),
     ).not.toBeInTheDocument();
@@ -1046,7 +1080,7 @@ describe("App", () => {
     expect(screen.getByText("耗时")).toBeInTheDocument();
   });
 
-  it("WebRTC 泄漏测试独立页面渲染 4 张卡片并支持测试触发", async () => {
+  it("WebRTC 泄漏测试独立页面渲染 4 个连接并支持测试触发", async () => {
     window.history.pushState({}, "", "/webrtc");
     const webrtc = {
       supported: true,

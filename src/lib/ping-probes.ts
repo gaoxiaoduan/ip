@@ -81,6 +81,7 @@ export function planPingCoverage(
   }
   selected.push(...supplemental);
   return {
+    selected,
     locations: selected.map(({ location }) => ({
       country: location.country, city: location.city, asn: location.asn, limit: 1,
     })),
