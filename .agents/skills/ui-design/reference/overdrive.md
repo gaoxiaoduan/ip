@@ -6,7 +6,7 @@ Adapted from Impeccable's Overdrive, pinned and credited in NOTICE and MODIFICAT
 
 Make an existing experience unusually good in a way its users will notice. Context decides what that means. A cinematic reveal may suit a portfolio; a settings screen benefits more from clear, immediate state transitions and reliable feedback. Fix hierarchy, readability and usability before adding technical ambition.
 
-Before implementing, propose two or three concrete directions. Each option must describe the visible result, why it fits this product, platform/browser support, performance cost, and implementation complexity. Put these details inside the host's selectable option when using a structured question; prose outside a blocking question may not be visible when the user chooses. Ask for the user's choice. If the user already chose a specific effect and scope, honor that instead of reopening the decision. An unanswered choice is not approval: continue ordinary in-scope polish or stop at the proposal.
+Before implementing, compare a few concrete directions internally by visible result, product fit, platform/browser support, performance cost and implementation complexity. Choose one within the requested scope and proceed. Honor an already supplied direction. Present options for a user choice only when the user explicitly requests them or reserves the decision; ordinary Overdrive work does not require an extra approval round.
 
 Keep the chosen enhancement focused. One well-executed interaction is usually stronger than several competing effects. Do not replace an established identity or expand product functionality under the label of polish.
 
@@ -14,7 +14,7 @@ Keep the chosen enhancement focused. One well-executed interaction is usually st
 
 Apply the [Uizze image-first → 1:1 policy](../references/uizze-image-to-ui.md) to the chosen visual enhancement. Inspect and reuse a supplied/approved target; do not regenerate it or reopen its direction. For new visual work or an approved redesign, generate a realistic, straight-on UI target before implementation when the host has an available authorized image tool. For a scoped enhancement, retain an incumbent capture and constrain the proposal to approved changes, rather than replacing the identity.
 
-Include real copy, controls, known fonts/assets, task and viewport; inspect legibility, truthful capabilities, feasibility, accessibility and native safe areas. Correct target errors before building, save the actual dimensions and keep the chosen target stable. For native surfaces record device, orientation, scale and chrome. Agree on representative key states for a transition; a target still defines composition, not timing, unseen behavior or backend capabilities.
+Include real copy, controls, known fonts/assets, task and viewport; inspect legibility, truthful capabilities, feasibility, accessibility and native safe areas. Correct target errors before building, save the actual dimensions and keep the chosen target stable. For native surfaces record device, orientation, scale and chrome. Identify representative key states for a transition; a target still defines composition, not timing, unseen behavior or backend capabilities.
 
 No new concept image is required for a read-only audit, small technical fix, backend work or a purely measured performance change. If generation is unavailable, use supplied images or incumbent captures and existing conventions, disclose the limitation and continue within scope. Do not initialize a provider or fabricate an image, resource or 1:1 result.
 

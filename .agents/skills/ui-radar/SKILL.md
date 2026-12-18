@@ -44,9 +44,7 @@ For exact visible-copy research, add searchMode=screenshotText. Process only a s
 
 Construct canonical source links from returned IDs:
 
-- App: https://uizze.com/apps/<id>
-- Screen: https://uizze.com/screens/<id>
-- Journey: https://uizze.com/apps/<appId>?journey=<id>
+- Any result: https://uizze.com/packs/<id>
 
 Open an imageUrl only when it is a valid https URL. Cite the canonical page rather than the raw image asset.
 
